@@ -13,6 +13,8 @@ java -jar target/student-manager-1.0.0-SNAPSHOT.jar
 
 Maven chạy bảy test JUnit với Spring MockMvc và H2. Báo cáo nằm trong `target/surefire-reports/` và `target/site/jacoco/`. Mở terminal khác để xem HTTP thật.
 
+[Kết quả kiểm chứng đã chạy](evidence/verification.md)
+
 ```text
 curl http://127.0.0.1:8080/api/students
 curl http://127.0.0.1:8080/actuator/health
@@ -62,6 +64,6 @@ Dùng Project/Issue của nhóm để ghi giả thuyết, liên kết PR và k�
 | Code, GitHub, Git Flow | Có mã và lịch sử repo. Git Flow theo nhóm và Issue/PR vẫn cần hoạt động thực tế |
 | Jenkins CI và SonarQube | Có pipeline và cấu hình. Cần lượt chạy Jenkins và báo cáo SonarQube |
 | Nexus và Docker Hub | Có các bước publish tùy chọn, cần dịch vụ và credential riêng để chạy |
-| Deploy | Có cấu hình Docker và smoke test, cần kiểm chứng trên Docker engine |
-| Newman | Có collection kiểm tra REST API, chạy với ứng dụng của bài |
+| Deploy | JAR local trả HTTP và metric đúng. Còn cần kiểm chứng trên Docker engine |
+| Newman | 9 request và 18 assertions đã qua với JAR đang chạy |
 | DAST và vòng phản hồi | DAST chưa được triển khai. Cần lưu bằng chứng thật từ hoạt động nhóm và giám sát |
