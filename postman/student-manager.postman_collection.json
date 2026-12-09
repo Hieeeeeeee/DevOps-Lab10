@@ -1,0 +1,265 @@
+{
+  "info": {
+    "name": "Lab 10 · Student Manager",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health · 1', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Health · 2', function () {",
+              "  pm.expect(pm.response.json().status).to.equal('UP');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/health"
+      }
+    },
+    {
+      "name": "List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('List · 1', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('List · 2', function () {",
+              "  pm.expect(pm.response.json().data).to.be.an('array');",
+              "});",
+              "pm.test('List · 3', function () {",
+              "  pm.expect(pm.response.json().total).to.be.at.least(3);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Create",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('testCode', 'TEST-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create · 1', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Create · 2', function () {",
+              "  pm.expect(pm.response.headers.get('Location')).to.include('/api/students/');",
+              "});",
+              "pm.test('Create · 3', function () {",
+              "  pm.collectionVariables.set('createdId', pm.response.json().data.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\":\"{{testCode}}\",\"name\":\"Specimen Student\",\"age\":21,\"grade\":\"TEST\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Read",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Read · 1', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Read · 2', function () {",
+              "  pm.expect(pm.response.json().data.studentId).to.equal(pm.collectionVariables.get('testCode'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{createdId}}"
+      }
+    },
+    {
+      "name": "Search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Search returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Search finds created student', function () {",
+              "  const matches = pm.response.json().data;",
+              "  pm.expect(matches.some(student => student.studentId === pm.collectionVariables.get('testCode'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/search?q=specimen"
+      }
+    },
+    {
+      "name": "Update",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Update · 1', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Update · 2', function () {",
+              "  pm.expect(pm.response.json().data.name).to.equal('Updated Specimen');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\":\"{{testCode}}\",\"name\":\"Updated Specimen\",\"age\":22,\"grade\":\"TEST\"}"
+        },
+        "url": "{{baseUrl}}/api/students/{{createdId}}"
+      }
+    },
+    {
+      "name": "Reject invalid input",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reject invalid input · 1', function () {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\":\"T-INVALID\",\"name\":\"\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "Delete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Delete · 1', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Delete · 2', function () {",
+              "  pm.expect(pm.response.json().success).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{createdId}}"
+      }
+    },
+    {
+      "name": "Read deleted student",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Read deleted student · 1', function () {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/students/{{createdId}}"
+      }
+    }
+  ]
+}
